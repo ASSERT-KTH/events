@@ -115,6 +115,63 @@
   .card:target {
     border-color: var(--accent);
   }
+  .card details a {
+    color: var(--accent);
+  }
+  .card h3 a,
+  .card > p a {
+    color: inherit;
+  }
+  .card details ul {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+  }
+  /* Talk card footer: speaker + toggles stacked on the left, the TL;DR
+     filling the otherwise empty space to their right. */
+  .talk-foot {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 2rem;
+  }
+  .talk-foot > :not(.tldr) {
+    grid-column: 1;
+  }
+  .talk-foot details[open] {
+    grid-column: 1 / -1;
+  }
+  .card .tldr {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: end;
+    justify-self: end;
+    max-width: 30rem;
+    text-align: right;
+    font-size: 0.95rem;
+  }
+  .tldr b {
+    color: var(--accent);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    margin-right: 0.3rem;
+  }
+  /* an open abstract/bio takes the full width; the TL;DR drops below it */
+  .talk-foot:has(details[open]) .tldr {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    margin-top: 0.8rem;
+  }
+  @media (max-width: 560px) {
+    .talk-foot {
+      grid-template-columns: 1fr;
+    }
+    .card .tldr {
+      grid-column: 1;
+      grid-row: auto;
+      justify-self: start;
+      text-align: left;
+      margin-top: 0.8rem;
+    }
+  }
   .cta {
     background: rgba(18, 21, 28, 0.82);
     backdrop-filter: blur(6px);
@@ -317,8 +374,68 @@
     <div class="card">
       <h3>17h: Welcome & Intro</h3>
     </div>
+    <div class="card" id="exponential-thinking">
+      <h3>Exponential Thinking: How I moved my life into one app and built it with itself</h3>
+      <div class="talk-foot">
+      <p>Andreas Pardeike</p>
+      <details>
+        <summary>Abstract</summary>
+        <p>
+          In November 2025, I stopped reading and writing code. In spring 2026,
+          I stopped using my laptop. I didn&rsquo;t stop building software. I just
+          wanted to see how much I could do by questioning one more thing I&rsquo;d
+          assumed I needed. I call that Exponential Thinking.
+        </p>
+        <p>
+          Now I use one iPhone app, Glasswing, to work with agents on a few Macs
+          at home. I even develop Glasswing using Glasswing. The hard part was
+          making it secure and compatible with a social life. I can answer an
+          agent from the Lock Screen in a few seconds, get back to what I was
+          doing, and pick up the same session later. I&rsquo;ll demo that workflow
+          and show what it&rsquo;s taught me about designing for humans and agents
+          who don&rsquo;t work on the same clock.
+        </p>
+      </details>
+      <details>
+        <summary>Bio &amp; links</summary>
+        <p>
+          Andreas Pardeike started developing software professionally around
+          1984. One of his first computers was a Macintosh 128K, and he&rsquo;s been
+          drawn to how easy Apple makes it to build things ever since. He&rsquo;s
+          worked in Swedish Police IT since 2011 and is now an enterprise
+          architect and, in his own words, an evangelist and disruptor. Outside
+          work, he maintains Harmony and other open-source projects and makes
+          RimWorld mods used by millions on Steam. He automates his 3D printing,
+          makes music as Brrainz, and plays pinball when he wants to turn his
+          brain off.
+        </p>
+        <ul>
+          <li><a href="https://www.brrai.nz/products/glasswing/">Glasswing Remote</a></li>
+          <li><a href="https://github.com/pardeike/Harmony">Harmony</a></li>
+          <li><a href="https://github.com/pardeike">Other open-source projects</a></li>
+          <li><a href="https://steamcommunity.com/id/brrainz/myworkshopfiles/?appid=294100">RimWorld mods on Steam</a></li>
+          <li><a href="https://suno.com/@brrainz">Brrainz on Suno (albums and tracks for the event)</a></li>
+          <li><a href="https://music.apple.com/se/album/zombieland-calm/6792510743">Zombieland: Calm on Apple Music</a></li>
+        </ul>
+      </details>
+      <p class="tldr"><b>TL;DR</b> One remote to rule them all: I work with all my
+        coding agents from my iPhone, including the ones building the remote
+        itself.</p>
+      </div>
+    </div>
     <div class="card">
-      <h3>TBD. Reach out to monperrus@kth.se if interested :D</h3>
+      <h3><a href="https://superleanai.com/">SuperLean</a></h3>
+      <p><a href="https://scholar.google.com/citations?user=QSYKdF4AAAAJ&amp;hl=sv&amp;oi=ao">Javier Ron</a></p>
+    </div>
+    <div class="card">
+      <h3>Break</h3>
+    </div>
+    <div class="card">
+      <h3>Agentic Roulette</h3>
+      <p><a href="https://github.com/rjglasse">Ric Glassey</a></p>
+    </div>
+    <div class="card">
+      <h3>More talks TBD. Reach out to monperrus@kth.se if interested :D</h3>
     </div>
     <div class="card">
       <h3>18h50: mingle.</h3>
@@ -341,9 +458,9 @@
     window.addEventListener('hashchange', openFromHash);
     openFromHash();
 
-    document.querySelectorAll('.card[id] > details').forEach(function (d) {
+    document.querySelectorAll('.card[id] details').forEach(function (d) {
       d.addEventListener('toggle', function () {
-        var id = d.parentNode.id;
+        var id = d.closest('.card').id;
         if (d.open) {
           history.replaceState(null, '', '#' + id);
         } else if (location.hash === '#' + id) {
