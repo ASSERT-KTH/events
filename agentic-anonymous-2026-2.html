@@ -43,8 +43,8 @@
     margin-bottom: 2.5rem;
   }
   .meta span {
-    background: rgba(18, 21, 28, 0.82);
-    backdrop-filter: blur(6px);
+    background: rgba(18, 21, 28, 0.92);
+    backdrop-filter: blur(10px);
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 0.4rem 0.9rem;
@@ -71,11 +71,47 @@
     margin-bottom: 0.5rem;
   }
   .card {
-    background: rgba(18, 21, 28, 0.82);
-    backdrop-filter: blur(6px);
+    background: rgba(18, 21, 28, 0.92);
+    backdrop-filter: blur(10px);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 1.25rem 1.5rem;
+  }
+  /* Snow piling up on top of the boxes: three rows of bumps of different
+     widths give an uneven drift, and it slowly grows while you stay. */
+  .card,
+  .cta {
+    position: relative;
+  }
+  .card::before,
+  .cta::before {
+    content: "";
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    bottom: 100%;
+    height: 15px;
+    margin-bottom: -2px;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 50% 100% at 50% 100%, #fff 97%, transparent 100%) 0 100% / 113px 15px round no-repeat,
+      radial-gradient(ellipse 50% 100% at 50% 100%, #eef6ff 97%, transparent 100%) 0 100% / 71px 10px round no-repeat,
+      radial-gradient(ellipse 50% 100% at 50% 100%, #eef6ff 97%, transparent 100%) 0 100% / 46px 12px round no-repeat,
+      linear-gradient(#eef6ff, #eef6ff) 0 100% / 100% 4px no-repeat;
+    border-radius: 0 0 4px 4px;
+    filter: drop-shadow(0 1px 2px rgba(120, 170, 255, 0.45));
+    transform-origin: 50% 100%;
+    animation: snow-pile 60s ease-out both;
+  }
+  @keyframes snow-pile {
+    from { transform: scaleY(0.3); }
+    to { transform: scaleY(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card::before,
+    .cta::before {
+      animation: none;
+    }
   }
   .card + .card {
     margin-top: 1rem;
@@ -188,8 +224,8 @@
     display: block;
   }
   .cta {
-    background: rgba(18, 21, 28, 0.82);
-    backdrop-filter: blur(6px);
+    background: rgba(18, 21, 28, 0.92);
+    backdrop-filter: blur(10px);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 1.5rem;
@@ -217,7 +253,8 @@
 <body>
 <canvas id="addiction-bg"></canvas>
 <script>
-/* The spiral into the agentic loop — a psychedelic craving vortex.
+/* The spiral into the agentic loop — a psychedelic craving vortex,
+   winter edition: northern-lights colours and falling snow.
    It accelerates, pulses with craving, and periodically whispers
    "one more prompt…". Yes, you have a problem. */
 (function () {
@@ -232,8 +269,31 @@
     'uniform float u_time;',
     'uniform vec2 u_res;',
     '',
+    '// northern lights: green -> ice blue -> violet -> pink -> green',
     'vec3 pal(float t) {',
-    '  return 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67)));',
+    '  float x = fract(t) * 4.0;',
+    '  vec3 col = mix(vec3(0.15, 1.0, 0.55), vec3(0.10, 0.75, 0.95), smoothstep(0.0, 1.0, x));',
+    '  col = mix(col, vec3(0.55, 0.30, 1.0), smoothstep(1.0, 2.0, x));',
+    '  col = mix(col, vec3(0.95, 0.35, 0.75), smoothstep(2.0, 3.0, x));',
+    '  return mix(col, vec3(0.15, 1.0, 0.55), smoothstep(3.0, 4.0, x));',
+    '}',
+    '',
+    'float hash(vec2 p) {',
+    '  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);',
+    '}',
+    '',
+    '// one layer of falling snow; bigger scale = smaller, farther flakes',
+    'float snow(vec2 uv, float scale, float speed, float keep, float t) {',
+    '  vec2 p = uv * scale;',
+    '  p.y += t * speed;',
+    '  p.x += 0.35 * sin(p.y * 0.7 + t * 0.4 + scale);',
+    '  vec2 id = floor(p);',
+    '  vec2 f = fract(p) - 0.5;',
+    '  float h = hash(id + scale);',
+    '  vec2 off = 0.3 * vec2(hash(id + 3.1) - 0.5, hash(id + 7.7) - 0.5);',
+    '  float flake = smoothstep(0.05 + 0.07 * h, 0.0, length(f - off));',
+    '  float twinkle = 0.6 + 0.4 * sin(t * 2.0 + h * 40.0);',
+    '  return flake * step(keep, h) * twinkle;',
     '}',
     '',
     'void main() {',
@@ -249,21 +309,25 @@
     '  float spiral = sin(a * 5.0 + r * 26.0 - t * 2.8 * craving);',
     '  float tunnel  = 0.5 + 0.5 * sin(10.0 * log(r + 0.06) - t * 1.6);',
     '',
-    '  // code-rain filaments dripping down the funnel',
-    '  float drip = smoothstep(0.75, 1.0, sin(uv.x * 60.0 + sin(uv.y * 8.0 + t) * 2.0 + t * 3.0));',
+    '  // aurora curtains swaying across the funnel',
+    '  float curtain = smoothstep(0.55, 1.0, sin(uv.x * 14.0 + sin(uv.y * 3.0 + t * 0.4) * 2.0 + t * 0.6));',
     '',
     '  float m = 0.5 + 0.5 * spiral;',
     '  m *= 0.55 + 0.45 * tunnel;',
     '',
-    '  vec3 col = pal(m * 0.9 + r * 1.4 - t * 0.12);',
-    '  col = mix(vec3(0.043, 0.051, 0.070), col, m * 0.75);',
-    '  col += pal(t * 0.23 + uv.x) * drip * 0.35 * m;',
+    '  vec3 col = pal(m * 0.6 + r * 0.9 - t * 0.06);',
+    '  col = mix(vec3(0.02, 0.04, 0.09), col, m * 0.7);',
+    '  col += pal(t * 0.05 + uv.x * 0.4) * curtain * 0.3 * (0.35 + 0.65 * m);',
     '',
-    '  // the loop pulls you to the center',
-    '  col += pal(-t * 0.31) * 0.45 * pow(1.0 - smoothstep(0.0, 0.42, r), 3.0);',
+    '  // the loop pulls you to the center — an icy glow',
+    '  col += mix(pal(-t * 0.1), vec3(0.8, 0.95, 1.0), 0.5) * 0.45 * pow(1.0 - smoothstep(0.0, 0.42, r), 3.0);',
     '',
     '  // vignette — there is no escape',
     '  col *= smoothstep(1.35, 0.35, r);',
+    '',
+    '  // snow keeps falling while you prompt',
+    '  float s = snow(uv, 7.0, 0.9, 0.8, t) + 0.7 * snow(uv, 13.0, 0.6, 0.55, t) + 0.45 * snow(uv, 24.0, 0.4, 0.55, t);',
+    '  col += vec3(0.9, 0.96, 1.0) * s * 0.6;',
     '',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
@@ -328,9 +392,9 @@
   whisper.textContent = 'one more prompt\u2026';
   whisper.style.cssText = [
     'position:fixed', 'left:50%', 'top:78%', 'transform:translateX(-50%)',
-    'color:#b48cff', 'font-family:monospace', 'font-size:1.3rem',
+    'color:#bff3e0', 'font-family:monospace', 'font-size:1.3rem',
     'letter-spacing:0.25em', 'opacity:0', 'pointer-events:none',
-    'text-shadow:0 0 12px #7c9eff', 'transition:opacity 2.5s ease',
+    'text-shadow:0 0 12px #3fe0a0', 'transition:opacity 2.5s ease',
     'z-index:10'
   ].join(';');
   document.body.appendChild(whisper);
@@ -342,7 +406,7 @@
 })();
 </script>
 <div class="wrap">
-  <h1>Agentic Anonymous</h1>
+  <h1>Agentic Anonymous #2</h1>
   <p class="tagline">A meetup for people addicted to coding agents.</p>
 
   <div class="meta">
