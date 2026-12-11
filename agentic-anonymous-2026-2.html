@@ -173,6 +173,20 @@
       margin-top: 0.8rem;
     }
   }
+  .sponsor {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  /* light tile so dark logo marks stay visible on the dark page */
+  .sponsor img {
+    width: 3rem;
+    height: 3rem;
+    padding: 0.55rem;
+    background: #fff;
+    border-radius: 10px;
+    display: block;
+  }
   .cta {
     background: rgba(18, 21, 28, 0.82);
     backdrop-filter: blur(6px);
@@ -428,6 +442,38 @@
       <h3><a href="https://superleanai.com/">SuperLean</a></h3>
       <p><a href="https://scholar.google.com/citations?user=QSYKdF4AAAAJ&amp;hl=sv&amp;oi=ao">Javier Ron</a></p>
     </div>
+    <div class="card" id="tokens-to-root-cause">
+      <h3>Tokens to Root Cause</h3>
+      <div class="talk-foot">
+      <p>Shiva Swaroop N K</p>
+      <details>
+        <summary>Abstract</summary>
+        <p>
+          Agents read telemetry before humans do now, so the question becomes
+          what one correct answer costs. We benchmarked three observability
+          stacks with the same 24 hours of telemetry, 30 incident questions,
+          five attempts each, and two Claude models. Accuracy was near-perfect
+          everywhere. Cost was not: the same answer cost up to four times more
+          depending on how the backend stores its data. I&rsquo;ll show where the
+          tokens go and what it means for anyone wiring agents to data systems.
+        </p>
+      </details>
+      <details>
+        <summary>Bio</summary>
+        <p>
+          Shiva Swaroop N K is a DevOps engineer at Youmoni in Stockholm, where
+          he builds IoT and AI infrastructure. He co-organises Cloud Native
+          Stockholm and the Stockholm chapter of the Agentic AI Foundation, and
+          recently finished his MSc at KTH with a thesis on Kubernetes network
+          policies. He wrote the Tokens to Root Cause benchmark together with
+          the Parseable team.
+        </p>
+      </details>
+      <p class="tldr"><b>TL;DR</b> The same incident question can cost an AI
+        agent four times more in tokens depending on how your observability
+        backend stores its data.</p>
+      </div>
+    </div>
     <div class="card">
       <h3>Break</h3>
     </div>
@@ -459,6 +505,17 @@
     </div>
     <div class="card">
       <h3>18h50: mingle.</h3>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sponsors</h2>
+    <div class="card sponsor">
+      <a href="https://www.parseable.com/"><img src="parseable_logo.svg" alt="Parseable logo"></a>
+      <div>
+        <h3><a href="https://www.parseable.com/">Parseable</a></h3>
+        <p>Covering the pizzas.</p>
+      </div>
     </div>
   </section>
 
